@@ -1,0 +1,45 @@
+local Players = game:GetService("Players")
+
+-- Nome da parte principal da sua base
+local DEFAULT_BASE = "teleguiado"
+
+-- Lista de pontos de teleporte
+local teleportPoints = {
+    ["teleguiado"] = "teleguiado",
+    ["base"] = "teleguiado",
+    ["inicio"] = "teleguiado"
+}
+
+-- Função geral de teleporte
+local function teleport(player, partName)
+    local char = player.Character or player.CharacterAdded:Wait()
+    local root = char:WaitForChild("HumanoidRootPart")
+    local target = workspace:FindFirstChild(partName)
+
+    if target then
+        root.CFrame = target.CFrame + Vector3.new(0, 3, 0)
+    else
+        warn("Local não encontrado:", partName)
+    end
+end
+
+-- Teleporte por comando
+Players.PlayerAdded:Connect(function(player)
+    player.Chatted:Connect(function(msg)
+        msg = msg:lower()
+
+        for command, partName in pairs(teleportPoints) do
+            if msg == "/" .. command then
+                teleport(player, partName)
+            end
+        end
+    end)
+end)
+
+-- Teleporte auto ao entrar
+Players.PlayerAdded:Connect(function(player)
+    task.wait(1)
+    teleport(player, DEFAULT_BASE)
+end)
+
+return teleport
